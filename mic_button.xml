@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#55FFFFFF">
+    <item>
+        <selector>
+            <item android:state_selected="true">
+                <shape android:shape="oval">
+                    <gradient android:angle="45" android:startColor="#FF4FA3" android:endColor="#7B5CFF" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="oval">
+                    <gradient android:angle="45" android:startColor="#7B5CFF" android:endColor="#22D3EE" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

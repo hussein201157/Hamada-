@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="com.hamada.assistant.assist.HamadaSessionService"
+    android:recognitionService="com.hamada.assistant.assist.HamadaRecognitionService"
+    android:settingsActivity="com.hamada.assistant.SettingsActivity"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="false" />
