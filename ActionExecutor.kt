@@ -21,7 +21,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 /** بينفذ الأوامر اللي Gemini بيطلبها. بيرجع رسالة لو حصلت مشكلة، أو null لو تمام. */
-class ActionExecutor(private val act: Activity) {
+class ActionExecutor(private val ctx: Context) {
 
     companion object {
         const val REQ_CONTACTS = 42
@@ -78,7 +78,8 @@ class ActionExecutor(private val act: Activity) {
     }
 
     private fun start(i: Intent): String? {
-        act.startActivity(i)
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        ctx.startActivity(i)
         return null
     }
 
@@ -122,7 +123,7 @@ class ActionExecutor(private val act: Activity) {
     private fun openApp(name: String): String? {
         val n = norm(name)
         if (n.isEmpty()) return "قولي اسم التطبيق."
-        val pm = act.packageManager
+        val pm = ctx.packageManager
         if (n in setOf("camera", "كاميرا", "الكاميرا")) return start(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
         if (n in setOf("settings", "اعدادات", "الاعدادات")) return start(Intent(Settings.ACTION_SETTINGS))
         APP_ALIASES[n]?.let { pkg -> pm.getLaunchIntentForPackage(pkg)?.let { return start(it) } }
@@ -140,7 +141,7 @@ class ActionExecutor(private val act: Activity) {
         return "ملقتش تطبيق اسمه $name على الموبايل."
     }
 
-    private fun granted(p: String) = act.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+    private fun granted(p: String) = ctx.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
 
     /** بيرجع رقم أو رسالة خطأ. */
     private fun resolveNumber(contact: String): Pair<String?, String?> {
@@ -149,13 +150,16 @@ class ActionExecutor(private val act: Activity) {
         val digits = c.filter { it.isDigit() || it == '+' }
         if (digits.length >= 3 && digits.length >= c.replace(" ", "").length - 1) return digits to null
         if (!granted(Manifest.permission.READ_CONTACTS)) {
-            act.requestPermissions(
-                arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE), REQ_CONTACTS
-            )
-            return null to "اديني إذن جهات الاتصال وقولها تاني."
+            val a = ctx as? Activity
+            if (a != null) {
+                a.requestPermissions(
+                    arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE), REQ_CONTACTS
+                )
+            }
+            return null to "اديني إذن جهات الاتصال من جوه تطبيق حمادة وقولها تاني."
         }
         val uri = Uri.withAppendedPath(ContactsContract.CommonDataKinds.Phone.CONTENT_FILTER_URI, Uri.encode(c))
-        act.contentResolver.query(
+        ctx.contentResolver.query(
             uri, arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER), null, null, null
         )?.use { cur ->
             if (cur.moveToFirst()) {
@@ -198,7 +202,7 @@ class ActionExecutor(private val act: Activity) {
     }
 
     private fun flashlight(on: Boolean): String? {
-        val cm = act.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+        val cm = ctx.getSystemService(Context.CAMERA_SERVICE) as CameraManager
         val id = cm.cameraIdList.firstOrNull {
             cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
         } ?: return "الموبايل ده مفيهوش فلاش."
@@ -207,7 +211,7 @@ class ActionExecutor(private val act: Activity) {
     }
 
     private fun volume(level: String): String? {
-        val am = act.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val s = AudioManager.STREAM_MUSIC
         when (level) {
             "up" -> repeat(3) { am.adjustStreamVolume(s, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI) }

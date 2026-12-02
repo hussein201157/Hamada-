@@ -92,6 +92,37 @@
                 android:text="حمادة يرد بصوته" />
 
             <TextView
+                style="@style/Label"
+                android:text="صوت حمادة (جرّب أكتر من واحد لحد ما تلاقي الصوت الرجالي)" />
+
+            <Spinner
+                android:id="@+id/voiceSpinner"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/input_bg"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp" />
+
+            <TextView
+                android:id="@+id/pitchLabel"
+                style="@style/Label"
+                android:text="درجة الصوت" />
+
+            <SeekBar
+                android:id="@+id/pitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="10"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp" />
+
+            <Button
+                android:id="@+id/btnVoiceTest"
+                style="@style/SecondaryButton"
+                android:text="جرّب الصوت" />
+
+            <TextView
                 android:id="@+id/rateLabel"
                 style="@style/Label"
                 android:text="سرعة الكلام" />
@@ -117,6 +148,16 @@
             <TextView
                 style="@style/SectionTitle"
                 android:text="شغال في الخلفية" />
+
+            <Switch
+                android:id="@+id/swWake"
+                style="@style/SwitchRow"
+                android:text="قول «يا حمادة» وهو يسمعك (حتى والتطبيق مقفول)" />
+
+            <Button
+                android:id="@+id/btnOverlay"
+                style="@style/SecondaryButton"
+                android:text="اسمح لحمادة ينفذ أوامر وهو في الخلفية (الظهور فوق التطبيقات)" />
 
             <Switch
                 android:id="@+id/swBackground"
