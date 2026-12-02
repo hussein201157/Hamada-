@@ -22,6 +22,7 @@ jobs:
       - name: Organize flat files into Android project
         run: |
           set -e
+          if [ ! -f hamada.keystore ]; then echo "::error::Missing file hamada.keystore, upload it to the repo root"; exit 1; fi
           P=app/src/main
           J=$P/java/com/hamada/assistant
           R=$P/res
@@ -85,10 +86,18 @@ jobs:
                   versionCode = 1
                   versionName = "1.0"
               }
+              signingConfigs {
+                  create("hamada") {
+                      storeFile = file("../hamada.keystore")
+                      storePassword = "hamada123"
+                      keyAlias = "hamada"
+                      keyPassword = "hamada123"
+                  }
+              }
               buildTypes {
                   release {
                       isMinifyEnabled = false
-                      signingConfig = signingConfigs.getByName("debug")
+                      signingConfig = signingConfigs.getByName("hamada")
                   }
               }
               compileOptions {
