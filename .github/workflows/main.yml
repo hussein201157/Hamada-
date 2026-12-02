@@ -19,6 +19,88 @@ jobs:
         with:
           gradle-version: "8.14.3"
 
+      - name: Organize flat files into Android project
+        run: |
+          set -e
+          P=app/src/main
+          J=$P/java/com/hamada/assistant
+          R=$P/res
+          mkdir -p $J/assist $R/layout $R/drawable $R/values $R/xml $R/mipmap-anydpi-v26
+          mv_all() { dest="$1"; shift; for n in "$@"; do
+              if [ -f "$n" ]; then mv "$n" "$dest/$n"; else echo "MISSING FILE: $n"; echo "$n" >> /tmp/missing.txt; fi
+            done; }
+          rm -f /tmp/missing.txt
+          mv_all $J/assist HamadaVoiceService.kt HamadaSessionService.kt HamadaRecognitionService.kt
+          mv_all $J ActionExecutor.kt BootReceiver.kt GeminiClient.kt HamadaService.kt HamadaTileService.kt MainActivity.kt OrbView.kt Prefs.kt SettingsActivity.kt Speaker.kt SpeechHelper.kt
+          mv_all $P AndroidManifest.xml
+          mv_all $R/layout activity_main.xml activity_settings.xml
+          mv_all $R/drawable bg_gradient.xml bubble_bot.xml bubble_user.xml card_bg.xml circle_btn.xml ic_launcher_foreground.xml ic_launcher_mono.xml ic_mic.xml ic_send.xml ic_settings.xml input_bg.xml mic_button.xml primary_btn.xml secondary_btn.xml
+          mv_all $R/mipmap-anydpi-v26 ic_launcher.xml ic_launcher_round.xml
+          mv_all $R/values colors.xml strings.xml styles.xml themes.xml
+          mv_all $R/xml interaction_service.xml
+          if [ -f /tmp/missing.txt ]; then echo "::error::Missing files, upload them to the repo root: $(tr '\n' ' ' < /tmp/missing.txt)"; exit 1; fi
+
+          cat > settings.gradle.kts <<'EOT'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "Hamada"
+          include(":app")
+          EOT
+          cat > build.gradle.kts <<'EOT'
+          plugins {
+              id("com.android.application") version "8.7.3" apply false
+              id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+          }
+          EOT
+          cat > gradle.properties <<'EOT'
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          kotlin.code.style=official
+          EOT
+          cat > app/build.gradle.kts <<'EOT'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "com.hamada.assistant"
+              compileSdk = 35
+              defaultConfig {
+                  applicationId = "com.hamada.assistant"
+                  minSdk = 26
+                  targetSdk = 35
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+              buildTypes {
+                  release {
+                      isMinifyEnabled = false
+                      signingConfig = signingConfigs.getByName("debug")
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOT
+
       - name: Build APK
         run: gradle assembleRelease --no-daemon --stacktrace
 
